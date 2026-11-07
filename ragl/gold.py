@@ -120,7 +120,7 @@ def _normalize_with_map(text: str) -> tuple[str, list[int]]:
     return "".join(out), index
 
 
-def _normalize(text: str) -> str:
+def normalize(text: str) -> str:
     return _normalize_with_map(text)[0]
 
 
@@ -174,7 +174,7 @@ def locate(text: str, span: GoldSpan, fuzzy_threshold: float = 0.85) -> tuple[in
         return start, start + len(span.quote), "exact", 1.0
 
     norm_text, index = _normalize_with_map(text)
-    norm_quote = _normalize(span.quote)
+    norm_quote = normalize(span.quote)
     if not norm_quote:
         return None
     hits = _all_occurrences(norm_text, norm_quote)
@@ -192,8 +192,8 @@ def locate(text: str, span: GoldSpan, fuzzy_threshold: float = 0.85) -> tuple[in
 
 
 def _answer_present(span_text: str, answers: tuple[str, ...]) -> bool:
-    norm = _normalize(span_text)
-    return any(_normalize(a) in norm for a in answers)
+    norm = normalize(span_text)
+    return any(normalize(a) in norm for a in answers)
 
 
 def resolve(question: Question, docs: dict[str, str], fuzzy_threshold: float = 0.85) -> Resolution:
@@ -212,7 +212,7 @@ def resolve(question: Question, docs: dict[str, str], fuzzy_threshold: float = 0
             # A fuzzy match that changed a number, or no longer contains an accepted
             # answer, means the ground truth itself moved; do not paper over it.
             matched = text[start:end]
-            if _DIGITS.findall(_normalize(matched)) != _DIGITS.findall(_normalize(span.quote)):
+            if _DIGITS.findall(normalize(matched)) != _DIGITS.findall(normalize(span.quote)):
                 resolution.problems.append(f"ground truth changed in {span.doc_id}: numbers differ from the labeled quote")
                 continue
             if question.answers and not _answer_present(matched, question.answers):
