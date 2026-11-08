@@ -1,0 +1,11 @@
+# The retrieval setup the CI gate protects. A pull request that changes this
+# file (or the code behind it) is evaluated against the base branch's copy;
+# the PR fails if any metric drops beyond its 95% interval.
+name: ci
+corpus: handbook-v1
+corpus_dir: ../examples/handbook/v1
+chunker: {name: fixed, params: {size: 400, overlap: 50}}
+retriever: {type: bm25}
+gold: ../examples/handbook/gold.yaml
+k: 3
+seed: 13
