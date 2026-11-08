@@ -80,6 +80,14 @@ def test_embedding_swap_creates_a_separate_chunk_set(store, tmp_path):
         store.find_chunk_set(version.id, cs.chunker_name, cs.params, "model-c")
 
 
+def test_rechunking_a_published_version_reuses_the_chunk_set(store, tmp_path):
+    version, cs, chunks = staged(store, tmp_path)
+    published = store.publish_index(cs.id)
+    again = store.stage_chunk_set(version.id, cs.chunker_name, cs.params, chunks)
+    assert again.id == published.id and again.published
+    assert store.publish_index(again.id).id == published.id  # same (empty) embedder: no-op
+
+
 def test_dense_search_orders_by_cosine_then_chunk_id(store, tmp_path):
     version, cs, chunks = staged(store, tmp_path)
     vecs = np.zeros((len(chunks), 3))

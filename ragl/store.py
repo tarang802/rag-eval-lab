@@ -268,12 +268,17 @@ class Store:
     _CHUNK_SET_COLS = "id, version_id, chunker_name, params, embedder, content_hash, published"
 
     def stage_chunk_set(self, version_id: int, chunker_name: str, params: dict, chunks: list[Chunk]) -> ChunkSet:
-        """Store chunks without embeddings; nothing becomes visible until publish_index."""
+        """Store chunks without embeddings; nothing becomes visible until publish_index.
+
+        Chunking is deterministic, so asking again for a chunk set that
+        already exists (staged or published) returns that set; publishing it
+        with another embedder later creates a sibling.
+        """
         params_hash = hash_obj(params)
         rows = self._query(
             f"SELECT {self._CHUNK_SET_COLS} FROM chunk_sets "
-            "WHERE version_id = ? AND chunker_name = ? AND params_hash = ? AND published = ?",
-            (version_id, chunker_name, params_hash, False),
+            "WHERE version_id = ? AND chunker_name = ? AND params_hash = ? ORDER BY published, id",
+            (version_id, chunker_name, params_hash),
         )
         if rows:
             return self._chunk_set_from_row(rows[0])
