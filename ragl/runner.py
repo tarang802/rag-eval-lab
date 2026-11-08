@@ -191,7 +191,19 @@ def summarize(results: list[dict], resamples: int, seed: int) -> dict:
             ),
         },
         "attribution": dict(sorted(attribution.items())),
+        "citations": _citation_summary(scored),
         "latency_ms": {"p50": _percentile(latencies, 50), "p95": _percentile(latencies, 95)},
+    }
+
+
+def _citation_summary(rows: list[dict]) -> dict | None:
+    checks = [r["detail"]["citation_check"] for r in rows if "citation_check" in r["detail"]]
+    if not checks:
+        return None
+    return {
+        "checked": len(checks),
+        "all_among_retrieved": sum(c["among_retrieved"] for c in checks),
+        "supports_gold": sum(c["supports_gold"] for c in checks),
     }
 
 
@@ -222,6 +234,8 @@ def execute(store: Store, config: RunConfig) -> RunOutcome:
         for c in store.chunks(chunk_set.id):
             chunks_by_doc.setdefault(c.doc_id, []).append(c)
     retriever = build_retriever(config["retriever"], store, chunk_set, embedder)
+    if hasattr(retriever, "bind_corpus"):
+        retriever.bind_corpus(docs)  # type: ignore[attr-defined]
     generator = build_generator(config, retriever)
 
     results: list[dict] = []
@@ -249,8 +263,12 @@ def execute(store: Store, config: RunConfig) -> RunOutcome:
             answer = generator.answer(q, refs) if generator else None
             correct = is_correct(answer, q.answers)
             detail.update(answer=answer, correct=correct, attribution=attribute(score.hit_rank is not None, correct))
-            if hasattr(retriever, "last_citations"):
-                detail["citations"] = retriever.last_citations  # type: ignore[attr-defined]
+            if answer is not None and hasattr(retriever, "last_citations"):
+                from ragl.adapters.qa_service import check_citations
+
+                citations = list(retriever.last_citations)  # type: ignore[attr-defined]
+                detail["citations"] = citations
+                detail["citation_check"] = check_citations(citations, refs, res.spans, threshold).as_dict()
         results.append(
             {
                 "question_id": q.question_id,
