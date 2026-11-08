@@ -1,0 +1,7 @@
+name: bm25-v2
+corpus: v2
+chunker: {name: fixed, params: {size: 400, overlap: 50}}
+retriever: {type: bm25}
+gold: ../gold.yaml
+k: 3
+seed: 13

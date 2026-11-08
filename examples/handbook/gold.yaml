@@ -1,0 +1,436 @@
+# Hand-written labeled questions for the example handbook corpus.
+#
+# Each question points at a document and a quoted span, never at a chunk.
+# Splits:
+#   main         wording close to the documents
+#   paraphrased  the same kind of question asked in different words, to catch
+#                keyword search winning only because questions copy the text
+#   holdout      questions kept out of any tuning of chunkers or retrievers
+#
+# `answers` are accepted short answers, used to check generated answers for
+# failure attribution.
+
+# --- leave-policy.md -------------------------------------------------------
+- id: leave-annual-2to5
+  question: How many days of annual leave do employees with 2 to 5 years of service get?
+  doc: leave-policy.md
+  quote: |-
+    | Length of service | Annual leave |
+    |---|---|
+    | Less than 2 years | 22 days |
+    | 2 to 5 years | 25 days |
+    | More than 5 years | 28 days |
+  answers: ["25 days"]
+
+- id: leave-annual-new
+  question: How much annual leave do employees with less than 2 years of service receive?
+  doc: leave-policy.md
+  quote: |-
+    | Length of service | Annual leave |
+    |---|---|
+    | Less than 2 years | 22 days |
+    | 2 to 5 years | 25 days |
+    | More than 5 years | 28 days |
+  answers: ["22 days"]
+
+- id: leave-annual-senior-para
+  question: I've been here seven years. How much holiday am I entitled to?
+  split: paraphrased
+  doc: leave-policy.md
+  quote: |-
+    | Length of service | Annual leave |
+    |---|---|
+    | Less than 2 years | 22 days |
+    | 2 to 5 years | 25 days |
+    | More than 5 years | 28 days |
+  answers: ["28 days"]
+
+- id: leave-carry-over
+  question: How many days of unused annual leave can be carried over into the next leave year?
+  doc: leave-policy.md
+  quote: Up to 5 days of unused annual leave may be carried over into the next leave year.
+  answers: ["5 days"]
+
+- id: leave-carry-deadline
+  question: By when must carried-over days be used?
+  doc: leave-policy.md
+  quote: Carried-over days must be used before 31 March or they are lost.
+  answers: ["31 March"]
+
+- id: leave-part-time
+  question: How is annual leave calculated for part-time employees?
+  doc: leave-policy.md
+  quote: Part-time employees receive a pro-rata share of the full-time entitlement, rounded up to the nearest half day.
+  answers: ["pro-rata"]
+
+- id: leave-approval
+  question: Who approves leave requests?
+  doc: leave-policy.md
+  quote: Leave requests are submitted through the PeopleHub portal and approved by your line manager.
+  answers: ["line manager"]
+
+- id: leave-notice-para
+  question: How far ahead do I have to ask if I want three weeks off in a row?
+  split: paraphrased
+  doc: leave-policy.md
+  quote: Requests for more than ten consecutive working days need at least four weeks' notice.
+  answers: ["four weeks"]
+
+- id: leave-shutdown
+  question: Are the December shutdown days deducted from annual leave?
+  doc: leave-policy.md
+  quote: During the December shutdown, the office closes between Christmas Day and New Year's Day, and those days are not deducted from your annual leave.
+  answers: ["not deducted"]
+
+- id: leave-self-certify
+  question: For how long can I self-certify sick leave?
+  doc: leave-policy.md
+  quote: You may self-certify for up to seven calendar days; after that a doctor's note is required.
+  answers: ["seven calendar days"]
+
+- id: leave-sick-report-para
+  question: I woke up ill. By what time should I let my boss know?
+  split: paraphrased
+  doc: leave-policy.md
+  quote: If you are unwell, tell your line manager before 10:00 on the first day of absence.
+  answers: ["10:00"]
+
+- id: leave-sick-pay
+  question: How many days of sick leave are paid in full?
+  doc: leave-policy.md
+  quote: Employees receive full pay for the first 20 days of sick leave in any rolling twelve-month period.
+  answers: ["20 days"]
+
+- id: leave-primary-carer
+  question: How many weeks of parental leave does the primary carer get?
+  doc: leave-policy.md
+  quote: The primary carer of a new child is entitled to 26 weeks of parental leave at full pay.
+  answers: ["26 weeks"]
+
+- id: leave-secondary-carer-para
+  question: My partner just had a baby and I am not the main caregiver. How much paid time off do I get?
+  split: paraphrased
+  doc: leave-policy.md
+  quote: The secondary carer is entitled to 6 weeks at full pay, which can be taken in up to three blocks within the first year.
+  answers: ["6 weeks"]
+
+- id: leave-compassionate
+  question: How many days of compassionate leave can I take?
+  doc: leave-policy.md
+  quote: Employees may take up to five days of paid compassionate leave on the death of a close family member.
+  answers: ["five days"]
+
+- id: leave-volunteering
+  question: Can the volunteering day be carried over?
+  doc: leave-policy.md
+  quote: Every employee receives one paid volunteering day per year to support a registered charity. The volunteering day cannot be carried over.
+  answers: ["cannot be carried over"]
+
+- id: leave-jury
+  question: Is jury service paid?
+  split: holdout
+  doc: leave-policy.md
+  quote: Jury service is paid in full; send a copy of the summons to the People team as soon as you receive it.
+  answers: ["paid in full"]
+
+- id: leave-adoption
+  question: Do adoptive parents get parental leave?
+  split: holdout
+  doc: leave-policy.md
+  quote: Adoptive parents have the same entitlements as birth parents.
+  answers: ["same entitlements"]
+
+# --- expenses.md -----------------------------------------------------------
+- id: exp-deadline
+  question: Within how many days must expense claims be submitted?
+  doc: expenses.md
+  quote: Submit each claim within 60 days of the date on the receipt; claims older than that are not reimbursed.
+  answers: ["60 days"]
+
+- id: exp-receipt
+  question: Above what amount is an itemised receipt required for an expense?
+  doc: expenses.md
+  quote: An itemised receipt is required for every expense above 25 euros.
+  answers: ["25 euros"]
+
+- id: exp-meals
+  question: How much can I claim per day for meals when travelling for work?
+  doc: expenses.md
+  quote: When travelling for work you may claim up to 45 euros per day for meals.
+  answers: ["45 euros"]
+
+- id: exp-alcohol-para
+  question: Can I expense a glass of wine with dinner on a work trip?
+  split: paraphrased
+  doc: expenses.md
+  quote: Alcohol is never reimbursed.
+  answers: ["never"]
+
+- id: exp-home-office
+  question: How much is the home office allowance?
+  doc: expenses.md
+  quote: Employees working from home may claim a one-off home office allowance of 400 euros for a desk, chair or monitor.
+  answers: ["400 euros"]
+
+- id: exp-mileage
+  question: What is the mileage rate for business travel in my own car?
+  doc: expenses.md
+  quote: Business travel in your own car is reimbursed at 0.30 euros per kilometre.
+  answers: ["0.30 euros"]
+
+- id: exp-approval-para
+  question: Who has to sign off on a 700 euro claim?
+  split: paraphrased
+  doc: expenses.md
+  quote: Claims up to 500 euros are approved by your line manager. Claims above 500 euros also need approval from the finance team.
+  answers: ["finance team"]
+
+- id: exp-payment
+  question: When are approved expense claims paid?
+  split: holdout
+  doc: expenses.md
+  quote: Approved claims are paid with the next monthly payroll run.
+  answers: ["payroll"]
+
+- id: exp-team-meals
+  question: What is the per-person cap for team meals?
+  doc: expenses.md
+  quote: Team meals need prior approval from a director and are capped at 60 euros per person.
+  answers: ["60 euros"]
+
+- id: exp-software-para
+  question: Can I buy a tool for my work myself and get the money back later?
+  split: paraphrased
+  doc: expenses.md
+  quote: Software subscriptions must be bought through the IT team, not claimed personally.
+  answers: ["IT team"]
+
+# --- remote-work.md --------------------------------------------------------
+- id: remote-anchor-days
+  question: Which days are the office anchor days?
+  doc: remote-work.md
+  quote: Most teams meet in the office on Tuesdays and Thursdays, which are the anchor days.
+  answers: ["Tuesdays and Thursdays"]
+
+- id: remote-abroad
+  question: For how many days per calendar year can I work from another country?
+  doc: remote-work.md
+  quote: You may work from another country for up to 30 days in any calendar year.
+  answers: ["30 days"]
+
+- id: remote-core-hours
+  question: What are the core hours when everyone is expected to be available?
+  doc: remote-work.md
+  quote: Everyone is expected to be available between 10:00 and 15:00 in their local office time zone.
+  answers: ["10:00 and 15:00"]
+
+- id: remote-internet-para
+  question: How fast does my broadband need to be at home?
+  split: paraphrased
+  doc: remote-work.md
+  quote: Your home workspace must have a stable internet connection of at least 20 Mbps.
+  answers: ["20 Mbps"]
+
+- id: remote-coworking
+  question: How much does the company pay for a coworking membership?
+  doc: remote-work.md
+  quote: If you live more than 50 kilometres from an office, the company pays for a coworking membership of up to 200 euros per month.
+  answers: ["200 euros"]
+
+- id: remote-probation-para
+  question: I'm still new and haven't finished my trial period. Am I allowed to do my job from my flat?
+  split: paraphrased
+  doc: remote-work.md
+  quote: Remote work during probation needs written approval from your line manager.
+  answers: ["written approval"]
+
+- id: remote-abroad-longer
+  question: Who approves working abroad for longer than the limit?
+  split: holdout
+  doc: remote-work.md
+  quote: Longer stays need approval from the People team because of tax and immigration rules.
+  answers: ["People team"]
+
+# --- security.md -----------------------------------------------------------
+- id: sec-password-length
+  question: How long must passwords be?
+  doc: security.md
+  quote: Passwords must be at least 14 characters long.
+  answers: ["14 characters"]
+
+- id: sec-password-manager
+  question: Which password manager should be used to generate and store passwords?
+  doc: security.md
+  quote: Use the company password manager, Vaultkeep, to generate and store them.
+  answers: ["Vaultkeep"]
+
+- id: sec-screen-lock
+  question: After how many minutes of inactivity must screens lock?
+  doc: security.md
+  quote: Screens must lock automatically after 5 minutes of inactivity.
+  answers: ["5 minutes"]
+
+- id: sec-stolen-para
+  question: Someone took my laptop on the train. How quickly do I have to tell anyone?
+  split: paraphrased
+  doc: security.md
+  quote: Lost or stolen devices must be reported to the IT service desk within one hour of noticing.
+  answers: ["one hour"]
+
+- id: sec-report-phish
+  question: How do I report a suspicious email?
+  doc: security.md
+  quote: Report suspicious emails with the Report Phish button in the mail client.
+  answers: ["Report Phish"]
+
+- id: sec-clicked-para
+  question: What should I do if I think I opened a dodgy link?
+  split: paraphrased
+  doc: security.md
+  quote: If you think you clicked a malicious link, call the security on-call number immediately.
+  answers: ["security on-call"]
+
+- id: sec-mfa
+  question: What is the preferred second factor for multi-factor authentication?
+  doc: security.md
+  quote: Multi-factor authentication is required for every company account, with a hardware security key as the preferred second factor.
+  answers: ["hardware security key"]
+
+- id: sec-training
+  question: How often do employees complete security awareness training?
+  split: holdout
+  doc: security.md
+  quote: All employees complete security awareness training when they join and then once a year.
+  answers: ["once a year"]
+
+- id: sec-customer-data-para
+  question: Is it okay to forward client information to my Gmail?
+  split: paraphrased
+  doc: security.md
+  quote: Customer data must never be copied to personal storage or personal email accounts.
+  answers: ["never"]
+
+- id: sec-production-db
+  question: How may production databases be accessed?
+  doc: security.md
+  quote: Production databases may only be accessed through the bastion host.
+  answers: ["bastion host"]
+
+# --- benefits.md -----------------------------------------------------------
+- id: ben-pension
+  question: Up to what percentage does the company match pension contributions?
+  doc: benefits.md
+  quote: The company matches pension contributions up to 6 percent of base salary.
+  answers: ["6 percent"]
+
+- id: ben-learning
+  question: How large is the yearly learning budget?
+  doc: benefits.md
+  quote: Every employee has a learning budget of 1,000 euros per year for courses, books and conferences.
+  answers: ["1,000 euros"]
+
+- id: ben-wellbeing-para
+  question: Will the company pay for my yoga classes?
+  split: paraphrased
+  doc: benefits.md
+  quote: A wellbeing allowance of 30 euros per month can be spent on gym memberships, fitness classes or meditation apps.
+  answers: ["30 euros"]
+
+- id: ben-optical
+  question: How much does optical cover reimburse?
+  doc: benefits.md
+  quote: Dental cover is included; optical cover reimburses up to 150 euros every two years.
+  answers: ["150 euros"]
+
+- id: ben-counselling-para
+  question: Is there someone I can talk to in confidence about stress?
+  split: paraphrased
+  doc: benefits.md
+  quote: Confidential counselling is available through the employee assistance programme, free of charge and available around the clock.
+  answers: ["employee assistance programme"]
+
+- id: ben-bike
+  question: What is the maximum bike value in the cycle-to-work scheme?
+  split: holdout
+  doc: benefits.md
+  quote: The cycle-to-work scheme lets you lease a bike through salary sacrifice, up to a value of 2,500 euros.
+  answers: ["2,500 euros"]
+
+- id: ben-health-start
+  question: From when does private health insurance cover employees?
+  doc: benefits.md
+  quote: Private health insurance through Meridian Health covers employees from their first day.
+  answers: ["first day"]
+
+# --- travel.md -------------------------------------------------------------
+- id: travel-premium
+  question: When may premium economy flights be booked?
+  doc: travel.md
+  quote: Premium economy may be booked for flights longer than six hours.
+  answers: ["six hours"]
+
+- id: travel-hotel-capital
+  question: What is the hotel cap per night in capital cities?
+  doc: travel.md
+  quote: Hotel stays are capped at 180 euros per night in capital cities and 130 euros per night elsewhere.
+  answers: ["180 euros"]
+
+- id: travel-train-para
+  question: Should I fly or go by rail for a three-hour trip?
+  split: paraphrased
+  doc: travel.md
+  quote: For journeys under four hours, take the train instead of flying.
+  answers: ["train"]
+
+- id: travel-book-ahead
+  question: How far in advance should flights be booked?
+  doc: travel.md
+  quote: Book flights at least 14 days in advance whenever possible.
+  answers: ["14 days"]
+
+- id: travel-high-risk
+  question: What do I need before travelling to a high-risk country?
+  split: holdout
+  doc: travel.md
+  quote: Before travelling to a country on the high-risk list, you need approval from the security team and must complete the travel safety briefing.
+  answers: ["security team"]
+
+# --- onboarding.md ---------------------------------------------------------
+- id: onb-probation
+  question: How long does the probation period last?
+  doc: onboarding.md
+  quote: The probation period lasts six months.
+  answers: ["six months"]
+
+- id: onb-payday
+  question: On which day of the month are salaries paid?
+  doc: onboarding.md
+  quote: Salaries are paid on the 25th of each month.
+  answers: ["25th"]
+
+- id: onb-weekend-pay-para
+  question: Payday lands on a Sunday this month. When will the money arrive?
+  split: paraphrased
+  doc: onboarding.md
+  quote: If the 25th falls on a weekend, payment is made on the preceding Friday.
+  answers: ["preceding Friday"]
+
+- id: onb-notice
+  question: What is the notice period after probation?
+  doc: onboarding.md
+  quote: During probation the notice period is two weeks; after probation it is two months.
+  answers: ["two months"]
+
+- id: onb-buddy-para
+  question: Who helps a new starter with everyday questions?
+  split: paraphrased
+  doc: onboarding.md
+  quote: On day one you meet your onboarding buddy, a colleague from another team who answers everyday questions for your first three months.
+  answers: ["onboarding buddy"]
+
+- id: onb-laptop
+  question: When does a new hire's laptop arrive?
+  split: holdout
+  doc: onboarding.md
+  quote: Your laptop is shipped to your home address five working days before your start date.
+  answers: ["five working days"]

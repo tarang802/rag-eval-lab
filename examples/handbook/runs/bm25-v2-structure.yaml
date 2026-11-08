@@ -1,0 +1,7 @@
+name: bm25-v2-structure
+corpus: v2
+chunker: {name: structure, params: {max_chars: 600}}
+retriever: {type: bm25}
+gold: ../gold.yaml
+k: 3
+seed: 13

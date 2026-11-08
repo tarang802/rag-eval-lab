@@ -1,0 +1,7 @@
+name: hybrid-v1
+corpus: v1
+chunker: {name: fixed, params: {size: 400, overlap: 50}}
+retriever: {type: hybrid, members: [bm25, {type: dense, embedder: 'hashing:256'}]}
+gold: ../gold.yaml
+k: 3
+seed: 13

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from ragl.chunking import build_chunker, chunk_documents
 from ragl.corpus import load_directory
 from ragl.embed import build_embedder
@@ -27,6 +29,8 @@ def index(store: Store, chunk_set_id: int, embedder_spec: str | dict | None = No
     """Embed a chunk set (or not, for keyword-only use) and publish it in one transaction."""
     if not embedder_spec or embedder_spec == "none":
         return store.publish_index(chunk_set_id)
+    if isinstance(embedder_spec, str) and embedder_spec.lstrip().startswith("{"):
+        embedder_spec = yaml.safe_load(embedder_spec)  # inline YAML: {type: ollama, model: ..., query_prefix: ...}
     embedder = build_embedder(embedder_spec)
     chunks = store.chunks(chunk_set_id)
     # Embeddings are computed before the publishing transaction opens: a crash
