@@ -199,5 +199,37 @@ def gate(
     typer.secho("gate passed: no metric regressed beyond its interval", fg="green")
 
 
+@app.command("judge-audit")
+def judge_audit(
+    pairs: Path = typer.Option(..., "--pairs", help="JSONL of answer pairs"),
+    human_labels: Optional[Path] = typer.Option(None, "--human-labels", help="JSONL of human labels"),
+    model: str = typer.Option("llama3.1:8b", "--model", help="Ollama model used as judge"),
+    seed: int = typer.Option(0, "--seed"),
+    run_id: Optional[str] = typer.Option(None, "--run-id", help="reuse to resume an interrupted audit"),
+    out: Optional[Path] = typer.Option(None, "--out"),
+) -> None:
+    """Judge every answer pair in both orders: flip rate, position bias, kappa vs humans."""
+    from ragl.judge import OllamaJudge, audit, load_human_labels, load_pairs
+    from ragl.report import render_judge_audit
+
+    result = audit(
+        _store(),
+        OllamaJudge(model, seed=seed),
+        load_pairs(pairs),
+        load_human_labels(human_labels) if human_labels else None,
+        judge_run_id=run_id,
+        seed=seed,
+    )
+    _write(render_judge_audit(result), out)
+
+
+@app.command()
+def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Option(8088, "--port")) -> None:
+    """Serve /healthz and Prometheus-style /metrics for the stored runs."""
+    from ragl.server import serve as run_server
+
+    run_server(_store, host, port)
+
+
 if __name__ == "__main__":
     app()
