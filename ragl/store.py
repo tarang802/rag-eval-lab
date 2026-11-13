@@ -245,7 +245,8 @@ class Store:
             "SELECT id, label, manifest_hash, published FROM corpus_versions WHERE label = ?", (label,)
         )
         if not rows or (not include_unpublished and not rows[0][3]):
-            raise StoreError(f"no published corpus version {label!r}")
+            kind = "corpus version" if include_unpublished else "published corpus version"
+            raise StoreError(f"no {kind} {label!r}")
         row = rows[0]
         return CorpusVersion(row[0], row[1], row[2], bool(row[3]))
 
