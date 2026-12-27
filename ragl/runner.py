@@ -23,7 +23,7 @@ import yaml
 
 import ragl
 from ragl.embed import Embedder, build_embedder
-from ragl.generation import AnswersFile, Generator, attribute, is_correct
+from ragl.generation import AnswersFile, Generator, OllamaGenerator, attribute, is_correct
 from ragl.gold import load_gold, resolve_all
 from ragl.hashing import hash_obj
 from ragl.metrics import DEFAULT_RELEVANCE_THRESHOLD, METRICS, best_coverage, score_ranking
@@ -117,6 +117,8 @@ def build_generator(config: RunConfig, retriever: Retriever) -> Generator | None
         spec = {"type": spec}
     if spec["type"] == "file":
         return AnswersFile(config.base_dir / spec["path"] if not Path(spec["path"]).is_absolute() else spec["path"])
+    if spec["type"] == "ollama":
+        return OllamaGenerator(**{key: value for key, value in spec.items() if key != "type"})
     if spec["type"] == "retriever":
         if not hasattr(retriever, "answer"):
             raise ValueError("generator `retriever` needs a retriever that also answers (the http adapter)")
@@ -237,6 +239,8 @@ def execute(store: Store, config: RunConfig) -> RunOutcome:
     if hasattr(retriever, "bind_corpus"):
         retriever.bind_corpus(docs)  # type: ignore[attr-defined]
     generator = build_generator(config, retriever)
+    if isinstance(generator, OllamaGenerator):
+        generator.bind_corpus(docs)
 
     results: list[dict] = []
     for q in gold.questions:
@@ -286,7 +290,7 @@ def execute(store: Store, config: RunConfig) -> RunOutcome:
     hashed_config.pop("name", None)
     hashed_config.pop("description", None)
     hashed_config["gold"] = gold.content_hash
-    if generator is not None and isinstance(generator, AnswersFile):
+    if isinstance(generator, (AnswersFile, OllamaGenerator)):
         hashed_config["generator"] = generator.name
     config_hash = hash_obj(
         {

@@ -19,6 +19,7 @@ from typing import Protocol
 import httpx
 import numpy as np
 
+from ragl.embed import ollama_digest
 from ragl.hashing import hash_obj, sha256_text
 from ragl.stats import wilson
 from ragl.store import Store
@@ -62,16 +63,19 @@ def parse_verdict(raw: str) -> str:
 
 
 class OllamaJudge:
-    def __init__(self, model: str = "llama3.1:8b", base_url: str = "http://localhost:11434", seed: int = 0, timeout: float = 300.0, prompt: str = PROMPT):
+    def __init__(self, model: str = "llama3.2:3b", base_url: str = "http://localhost:11434", seed: int = 0, timeout: float = 300.0, prompt: str = PROMPT):
         self._model = model
         self.base_url = base_url.rstrip("/")
         self.seed = seed
         self.prompt = prompt
         self.client = httpx.Client(timeout=timeout)
+        self._digest: str | None = None
 
     @property
     def model(self) -> str:
-        return f"ollama:{self._model}"
+        if self._digest is None:
+            self._digest = ollama_digest(self.client, self.base_url, self._model)
+        return f"ollama:{self._model}@{self._digest[:12]}"
 
     @property
     def prompt_hash(self) -> str:
@@ -84,7 +88,7 @@ class OllamaJudge:
                 "model": self._model,
                 "prompt": self.prompt.format(question=question, first=first, second=second),
                 "stream": False,
-                "options": {"temperature": 0, "seed": self.seed},
+                "options": {"temperature": 0, "seed": self.seed, "num_predict": 16},
             },
         )
         raw = resp.raise_for_status().json()["response"]

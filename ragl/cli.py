@@ -203,7 +203,7 @@ def gate(
 def judge_audit(
     pairs: Path = typer.Option(..., "--pairs", help="JSONL of answer pairs"),
     human_labels: Optional[Path] = typer.Option(None, "--human-labels", help="JSONL of human labels"),
-    model: str = typer.Option("llama3.1:8b", "--model", help="Ollama model used as judge"),
+    model: str = typer.Option("llama3.2:3b", "--model", help="Ollama model used as judge"),
     seed: int = typer.Option(0, "--seed"),
     run_id: Optional[str] = typer.Option(None, "--run-id", help="reuse to resume an interrupted audit"),
     out: Optional[Path] = typer.Option(None, "--out"),
@@ -221,6 +221,30 @@ def judge_audit(
         seed=seed,
     )
     _write(render_judge_audit(result), out)
+
+
+@app.command()
+def label(
+    pairs: Path = typer.Option(..., "--pairs", help="JSONL of answer pairs"),
+    out: Path = typer.Option(..., "--out", help="JSONL of human labels, appended to"),
+) -> None:
+    """Label answer pairs by hand, blind to which system wrote them; stop with q and resume later."""
+    from ragl.judge import load_human_labels, load_pairs
+    from ragl.labeling import blind_order, label_rows
+
+    done = load_human_labels(out) if out.exists() else {}
+    todo = [p for p in load_pairs(pairs) if (p.question_id, p.a_id) not in done]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for i, pair in enumerate(todo, start=1):
+        first, second = blind_order(pair)
+        typer.echo(f"\n[{i}/{len(todo)}] {pair.question}\n\n  1: {first[1]}\n  2: {second[1]}\n")
+        choice = ""
+        while choice not in ("1", "2", "t", "q"):
+            choice = typer.prompt("Better answer? 1, 2, t(ie), q(uit)").strip().lower()
+        if choice == "q":
+            break
+        with out.open("a", encoding="utf-8") as f:
+            f.writelines(label_rows(pair, choice))
 
 
 @app.command()

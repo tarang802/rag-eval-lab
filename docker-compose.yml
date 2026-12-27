@@ -2,7 +2,7 @@
 #
 #   docker compose up -d
 #   docker compose exec ollama ollama pull nomic-embed-text
-#   docker compose exec ollama ollama pull llama3.1:8b        # judge audit only
+#   docker compose exec ollama ollama pull llama3.2:3b         # answers and judge audit
 #   export RAGL_DATABASE_URL=postgresql://ragl:ragl@localhost:5432/ragl
 services:
   postgres:

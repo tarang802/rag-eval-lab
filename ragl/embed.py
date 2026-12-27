@@ -56,6 +56,16 @@ class HashingEmbedder:
         return self._vector(text)
 
 
+def ollama_digest(client: httpx.Client, base_url: str, model: str) -> str:
+    """Weights digest of a pulled model, so a re-pulled tag counts as a different model."""
+    tags = client.get(f"{base_url}/api/tags").raise_for_status().json()
+    wanted = {model, f"{model}:latest"}
+    for m in tags.get("models", []):
+        if m.get("name") in wanted or m.get("model") in wanted:
+            return m["digest"]
+    raise RuntimeError(f"Ollama has no model {model!r}; run `ollama pull {model}`")
+
+
 class OllamaEmbedder:
     """Embeddings from a local Ollama server, pinned to the model's weights digest.
 
@@ -84,14 +94,7 @@ class OllamaEmbedder:
     @property
     def digest(self) -> str:
         if self._digest is None:
-            tags = self.client.get(f"{self.base_url}/api/tags").raise_for_status().json()
-            wanted = {self.model, f"{self.model}:latest"}
-            for m in tags.get("models", []):
-                if m.get("name") in wanted or m.get("model") in wanted:
-                    self._digest = m["digest"]
-                    break
-            else:
-                raise RuntimeError(f"Ollama has no model {self.model!r}; run `ollama pull {self.model}`")
+            self._digest = ollama_digest(self.client, self.base_url, self.model)
         return self._digest
 
     @property
